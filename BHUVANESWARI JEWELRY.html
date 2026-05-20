@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BHUVANESWARI JEWELRY — Fine Jewelry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+  <!-- Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Razorpay -->
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+
+<!-- ══════════════════════ LOADER ══════════════════════ -->
+<div id="loader">
+  <div class="loader-ring"></div>
+  <span>BHUVANESWARI JEWELRY</span>
+</div>
+
+<!-- ══════════════════════ HEADER ══════════════════════ -->
+<header id="header">
+  <div class="header-inner">
+    <button class="icon-btn" id="menuToggle" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+    <a href="#" class="logo" onclick="showPage('home')">BHUVANESWARI JEWELRY</a>
+    <div class="header-right">
+      <button class="icon-btn" id="searchBtn" aria-label="Search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+      </button>
+      <button class="icon-btn" id="authBtn" aria-label="Account" onclick="openAuthModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </button>
+      <button class="icon-btn cart-icon" id="cartBtn" aria-label="Cart" onclick="showPage('cart')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+  </div>
+  <!-- Search bar -->
+  <div class="search-bar" id="searchBar">
+    <input type="text" placeholder="Search rings, necklaces, bracelets…" id="searchInput" oninput="handleSearch(this.value)"/>
+    <button onclick="closeSearch()">✕</button>
+  </div>
+</header>
+
+<!-- ══════════════════════ MOBILE NAV ══════════════════════ -->
+<nav class="mobile-nav" id="mobileNav">
+  <button class="nav-close" id="navClose">✕</button>
+  <ul>
+    <li><a href="#" onclick="filterCategory('all');closeMobileNav()">All Pieces</a></li>
+    <li><a href="#" onclick="filterCategory('rings');closeMobileNav()">Rings</a></li>
+    <li><a href="#" onclick="filterCategory('necklaces');closeMobileNav()">Necklaces</a></li>
+    <li><a href="#" onclick="filterCategory('bracelets');closeMobileNav()">Bracelets</a></li>
+    <li><a href="#" onclick="filterCategory('earrings');closeMobileNav()">Earrings</a></li>
+    <li><a href="#" onclick="showPage('cart');closeMobileNav()">Cart</a></li>
+    <li><a href="#" onclick="openAuthModal();closeMobileNav()">Account</a></li>
+  </ul>
+  <div class="nav-footer">Est. 2024 · Handcrafted Fine Jewelry</div>
+</nav>
+<div class="nav-overlay" id="navOverlay" onclick="closeMobileNav()"></div>
+
+<!-- ══════════════════════ PAGES ══════════════════════ -->
+<main id="app">
+
+  <!-- ── HOME PAGE ── -->
+  <div id="page-home" class="page active">
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-bg">
+        <div class="hero-orb orb1"></div>
+        <div class="hero-orb orb2"></div>
+        <div class="hero-orb orb3"></div>
+      </div>
+      <div class="hero-content">
+        <p class="hero-sub">New Collection 2024</p>
+        <h1 class="hero-title">Wear<br/><em>eternity</em></h1>
+        <p class="hero-desc">Hand-forged fine jewelry in 18k gold and ethically sourced gemstones</p>
+        <button class="btn-primary" onclick="filterCategory('all')">Explore Collection</button>
+      </div>
+      <div class="hero-scroll">
+        <span></span>
+        <p>Scroll</p>
+      </div>
+    </section>
+
+    <!-- Category Strip -->
+    <section class="category-strip">
+      <div class="cat-card" onclick="filterCategory('rings')">
+        <div class="cat-icon">💍</div>
+        <span>Rings</span>
+      </div>
+      <div class="cat-card" onclick="filterCategory('necklaces')">
+        <div class="cat-icon">📿</div>
+        <span>Necklaces</span>
+      </div>
+      <div class="cat-card" onclick="filterCategory('bracelets')">
+        <div class="cat-icon">✨</div>
+        <span>Bracelets</span>
+      </div>
+      <div class="cat-card" onclick="filterCategory('earrings')">
+        <div class="cat-icon">🌙</div>
+        <span>Earrings</span>
+      </div>
+    </section>
+
+    <!-- Featured Products -->
+    <section class="products-section" id="featuredSection">
+      <div class="section-header">
+        <h2>Featured Pieces</h2>
+        <div class="filter-bar">
+          <button class="filter-btn active" onclick="filterCategory('all',this)">All</button>
+          <button class="filter-btn" onclick="filterCategory('rings',this)">Rings</button>
+          <button class="filter-btn" onclick="filterCategory('necklaces',this)">Necklaces</button>
+          <button class="filter-btn" onclick="filterCategory('bracelets',this)">Bracelets</button>
+          <button class="filter-btn" onclick="filterCategory('earrings',this)">Earrings</button>
+        </div>
+      </div>
+      <div class="products-grid" id="productsGrid">
+        <!-- Injected by JS -->
+      </div>
+    </section>
+
+    <!-- Brand Banner -->
+    <section class="brand-banner">
+      <div class="brand-banner-inner">
+        <div class="brand-stat"><span>500+</span><p>Unique Designs</p></div>
+        <div class="brand-divider"></div>
+        <div class="brand-stat"><span>18K</span><p>Gold Certified</p></div>
+        <div class="brand-divider"></div>
+        <div class="brand-stat"><span>10K+</span><p>Happy Clients</p></div>
+        <div class="brand-divider"></div>
+        <div class="brand-stat"><span>∞</span><p>Lifetime Polish</p></div>
+      </div>
+    </section>
+
+    <!-- Marquee -->
+    <div class="marquee-wrap">
+      <div class="marquee-track">
+        <span>RINGS &nbsp;·&nbsp; NECKLACES &nbsp;·&nbsp; BRACELETS &nbsp;·&nbsp; EARRINGS &nbsp;·&nbsp; 18K GOLD &nbsp;·&nbsp; DIAMONDS &nbsp;·&nbsp; SAPPHIRES &nbsp;·&nbsp; HANDCRAFTED &nbsp;·&nbsp;</span>
+        <span>RINGS &nbsp;·&nbsp; NECKLACES &nbsp;·&nbsp; BRACELETS &nbsp;·&nbsp; EARRINGS &nbsp;·&nbsp; 18K GOLD &nbsp;·&nbsp; DIAMONDS &nbsp;·&nbsp; SAPPHIRES &nbsp;·&nbsp; HANDCRAFTED &nbsp;·&nbsp;</span>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <p class="footer-logo">BHUVANESWARI JEWELRY</p>
+          <p>Fine jewelry for timeless moments. Handcrafted with love since 2024.</p>
+        </div>
+        <div class="footer-links">
+          <h4>Shop</h4>
+          <a href="#" onclick="filterCategory('rings')">Rings</a>
+          <a href="#" onclick="filterCategory('necklaces')">Necklaces</a>
+          <a href="#" onclick="filterCategory('bracelets')">Bracelets</a>
+          <a href="#" onclick="filterCategory('earrings')">Earrings</a>
+        </div>
+        <div class="footer-links">
+          <h4>Help</h4>
+          <a href="#">Sizing Guide</a>
+          <a href="#">Shipping Policy</a>
+          <a href="#">Returns</a>
+          <a href="#">Contact Us</a>
+        </div>
+        <div class="footer-links">
+          <h4>Follow</h4>
+          <a href="#">Instagram</a>
+          <a href="#">Pinterest</a>
+          <a href="#">WhatsApp</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2024 BHUVANESWARI Fine Jewelry. All rights reserved. &nbsp;|&nbsp; Payments secured by Razorpay</p>
+      </div>
+    </footer>
+
+  </div><!-- /page-home -->
+
+  <!-- ── PRODUCT DETAIL PAGE ── -->
+  <div id="page-product" class="page">
+    <div class="product-detail-wrap">
+      <button class="back-btn" onclick="goBack()">← Back</button>
+      <div class="product-detail" id="productDetail">
+        <!-- Injected by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CART PAGE ── -->
+  <div id="page-cart" class="page">
+    <div class="page-wrap">
+      <h2 class="page-title">Your Cart</h2>
+      <div class="cart-layout">
+        <div class="cart-items" id="cartItems"><!-- Injected --></div>
+        <div class="cart-summary" id="cartSummary"><!-- Injected --></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ORDERS PAGE ── -->
+  <div id="page-orders" class="page">
+    <div class="page-wrap">
+      <h2 class="page-title">My Orders</h2>
+      <div id="ordersList"><!-- Injected --></div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ══════════════════════ AUTH MODAL ══════════════════════ -->
+<div class="modal-overlay" id="authModal" onclick="closeModalIfOutside(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeAuthModal()">✕</button>
+    <div class="modal-tabs">
+      <button class="tab-btn active" id="loginTab" onclick="switchTab('login')">Sign In</button>
+      <button class="tab-btn" id="signupTab" onclick="switchTab('signup')">Create Account</button>
+    </div>
+    <!-- Login Form -->
+    <div id="loginForm">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="loginEmail" placeholder="you@example.com"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="••••••••"/>
+      </div>
+      <button class="btn-primary full" onclick="handleLogin()">Sign In</button>
+      <p class="form-msg" id="loginMsg"></p>
+    </div>
+    <!-- Signup Form -->
+    <div id="signupForm" style="display:none">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="signupName" placeholder="Your Name"/>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="signupEmail" placeholder="you@example.com"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="signupPassword" placeholder="Min 6 characters"/>
+      </div>
+      <button class="btn-primary full" onclick="handleSignup()">Create Account</button>
+      <p class="form-msg" id="signupMsg"></p>
+    </div>
+    <!-- User Panel -->
+    <div id="userPanel" style="display:none">
+      <div class="user-avatar" id="userAvatar"></div>
+      <p class="user-email" id="userEmailDisplay"></p>
+      <button class="btn-secondary full" onclick="closeAuthModal();showPage('orders')">View My Orders</button>
+      <button class="btn-outline full" onclick="handleLogout()">Sign Out</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ TOAST ══════════════════════ -->
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
